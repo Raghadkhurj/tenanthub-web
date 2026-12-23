@@ -35,8 +35,8 @@ input {
 
 input:focus {
   outline: none;
-  border-color: #2f363d;
-  box-shadow: 0 0 0 3px rgba(47, 54, 61, 0.15);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
 }
 
 .alert,

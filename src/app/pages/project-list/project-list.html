@@ -1,0 +1,39 @@
+<div class="projects-card">
+  <div class="header">
+    <h2>Projects</h2>
+    <a routerLink="/home">Back to home</a>
+  </div>
+
+  @if (loading()) {
+    <p>Loading...</p>
+  } @else if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+    <button type="button" (click)="loadProjects()">Try again</button>
+  } @else if (projects().length === 0) {
+    <p class="empty">No projects yet</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Status</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (project of projects(); track project.id) {
+          <tr>
+            <td>{{ project.name }}</td>
+            <td>
+              <span [class]="'badge ' + statusNames[project.status].toLowerCase()">
+                {{ statusNames[project.status] }}
+              </span>
+            </td>
+            <td>{{ project.createdDate | date: 'mediumDate' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="count">{{ totalCount() }} project(s)</p>
+  }
+</div>
