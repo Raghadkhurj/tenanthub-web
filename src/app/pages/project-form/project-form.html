@@ -1,0 +1,67 @@
+<div class="form-card">
+  @if (notFound()) {
+    <h2>Project not found</h2>
+    <p class="muted">This project doesn't exist, or it belongs to another company.</p>
+    <a routerLink="/projects">Back to projects</a>
+  } @else if (loadingProject()) {
+    <p>Loading...</p>
+  } @else {
+    <h2>{{ isEdit ? 'Edit project' : 'New project' }}</h2>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" type="text" formControlName="name" />
+        @if (form.controls.name.touched) {
+          @if (form.controls.name.hasError('required') || form.controls.name.hasError('pattern')) {
+            <div class="alert">Name is required.</div>
+          }
+          @if (form.controls.name.hasError('maxlength')) {
+            <div class="alert">Name must be 100 characters or less.</div>
+          }
+          @if (form.controls.name.hasError('duplicate')) {
+            <div class="alert">A project with this name already exists</div>
+          }
+          @if (form.controls.name.hasError('server')) {
+            <div class="alert">{{ form.controls.name.getError('server') }}</div>
+          }
+        }
+      </div>
+
+      <div class="field">
+        <label for="description">Description <span class="muted">(optional)</span></label>
+        <textarea id="description" rows="4" formControlName="description"></textarea>
+        <div class="hint">{{ form.controls.description.value.length }}/500</div>
+        @if (form.controls.description.touched) {
+          @if (form.controls.description.hasError('maxlength')) {
+            <div class="alert">Description must be 500 characters or less.</div>
+          }
+          @if (form.controls.description.hasError('server')) {
+            <div class="alert">{{ form.controls.description.getError('server') }}</div>
+          }
+        }
+      </div>
+
+      <div class="field">
+        <label for="status">Status</label>
+        <select id="status" formControlName="status">
+          @for (status of statusOptions; track status) {
+            <option [ngValue]="status">{{ statusNames[status] }}</option>
+          }
+        </select>
+        @if (form.controls.status.hasError('server')) {
+          <div class="alert">{{ form.controls.status.getError('server') }}</div>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <p class="error">{{ errorMessage() }}</p>
+      }
+
+      <div class="actions">
+        <a routerLink="/projects">Cancel</a>
+        <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save' }}</button>
+      </div>
+    </form>
+  }
+</div>

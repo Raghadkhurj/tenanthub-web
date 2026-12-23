@@ -1,0 +1,30 @@
+<div class="details-card">
+  @if (loading()) {
+    <p>Loading...</p>
+  } @else if (notFound()) {
+    <h2>Project not found</h2>
+    <p class="muted">This project doesn't exist, or it belongs to another company.</p>
+    <a routerLink="/projects">Back to projects</a>
+  } @else if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+    <a routerLink="/projects">Back to projects</a>
+  } @else if (project(); as project) {
+    <div class="header">
+      <h2>{{ project.name }}</h2>
+      <span [class]="'badge ' + statusNames[project.status].toLowerCase()">
+        {{ statusNames[project.status] }}
+      </span>
+    </div>
+
+    <p class="label">Description</p>
+    <p>{{ project.description || 'No description' }}</p>
+
+    <p class="label">Created</p>
+    <p>{{ project.createdDate | date: 'medium' }}</p>
+
+    <div class="actions">
+      <a routerLink="/projects">Back to projects</a>
+      <a class="button" [routerLink]="['/projects', project.id, 'edit']">Edit</a>
+    </div>
+  }
+</div>

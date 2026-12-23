@@ -1,7 +1,10 @@
 <div class="projects-card">
   <div class="header">
     <h2>Projects</h2>
-    <a routerLink="/home">Back to home</a>
+    <div class="header-links">
+      <a routerLink="/home">Back to home</a>
+      <a class="button" routerLink="/projects/new">New project</a>
+    </div>
   </div>
 
   <div class="toolbar">
@@ -45,18 +48,24 @@
               Created {{ sortArrow('createdDate') }}
             </button>
           </th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
         @for (project of projects(); track project.id) {
           <tr>
-            <td>{{ project.name }}</td>
+            <td>
+              <a [routerLink]="['/projects', project.id]">{{ project.name }}</a>
+            </td>
             <td>
               <span [class]="'badge ' + statusNames[project.status].toLowerCase()">
                 {{ statusNames[project.status] }}
               </span>
             </td>
             <td>{{ project.createdDate | date: 'mediumDate' }}</td>
+            <td class="row-actions">
+              <a [routerLink]="['/projects', project.id, 'edit']">Edit</a>
+            </td>
           </tr>
         }
       </tbody>
