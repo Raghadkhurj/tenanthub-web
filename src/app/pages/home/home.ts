@@ -1,16 +1,9 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { Auth } from '../../services/auth';
-import { environment } from '../../../environments/environment';
-
-interface CurrentUser {
-  id: number;
-  email: string;
-  createdDate: string;
-  tenant: { id: number; name: string; slug: string };
-}
+import { User } from '../../services/user';
+import { CurrentUser } from '../../models/current-user';
 
 @Component({
   selector: 'app-home',
@@ -19,7 +12,7 @@ interface CurrentUser {
   styleUrl: './home.css',
 })
 export class Home implements OnInit {
-  private http = inject(HttpClient);
+  private userService = inject(User);
   private auth = inject(Auth);
   private router = inject(Router);
 
@@ -28,7 +21,7 @@ export class Home implements OnInit {
   errorMessage = signal('');
 
   ngOnInit() {
-    this.http.get<CurrentUser>(`${environment.apiUrl}/current-user`).subscribe({
+    this.userService.getCurrentUser().subscribe({
       next: (data) => {
         this.user.set(data);
         this.loading.set(false);
