@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -41,6 +42,11 @@ export class ProjectList implements OnInit {
   sortDir = signal<'asc' | 'desc'>('desc');
   totalPages = computed(() => Math.max(1, Math.ceil(this.totalCount() / this.pageSize)));
 
+  // Delete: first click asks "are you sure?" in the row, second click deletes
+  confirmingId = signal<number | null>(null);
+  deleting = signal(false);
+  deleteError = signal('');
+
   constructor() {
     // Search only after the user stops typing for 300 ms
     this.searchControl.valueChanges
@@ -59,6 +65,7 @@ export class ProjectList implements OnInit {
   loadProjects() {
     this.loading.set(true);
     this.errorMessage.set('');
+    this.confirmingId.set(null);
 
     // Cancel the previous request, so an old slow answer can't replace a newer one
     this.request?.unsubscribe();
@@ -105,6 +112,33 @@ export class ProjectList implements OnInit {
 
   goToPage(page: number) {
     this.page.set(page);
+    this.loadProjects();
+  }
+
+  deleteProject(id: number) {
+    this.deleting.set(true);
+    this.deleteError.set('');
+
+    this.projectsService.delete(id).subscribe({
+      next: () => this.afterDelete(),
+      error: (err: HttpErrorResponse) => {
+        // 404 means it was already deleted (for example in another tab), so just refresh
+        if (err.status === 404) {
+          this.afterDelete();
+          return;
+        }
+        this.deleting.set(false);
+        this.deleteError.set('Could not delete the project. Please try again.');
+      },
+    });
+  }
+
+  private afterDelete() {
+    this.deleting.set(false);
+    // If we deleted the only project on this page, go back one page
+    if (this.projects().length === 1 && this.page() > 1) {
+      this.page.set(this.page() - 1);
+    }
     this.loadProjects();
   }
 

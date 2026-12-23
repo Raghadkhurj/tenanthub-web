@@ -34,6 +34,10 @@
       <p class="empty">No projects yet</p>
     }
   } @else {
+    @if (deleteError()) {
+      <p class="error">{{ deleteError() }}</p>
+    }
+
     <table>
       <thead>
         <tr>
@@ -64,7 +68,30 @@
             </td>
             <td>{{ project.createdDate | date: 'mediumDate' }}</td>
             <td class="row-actions">
-              <a [routerLink]="['/projects', project.id, 'edit']">Edit</a>
+              @if (confirmingId() === project.id) {
+                <span class="confirm-text">Delete this project?</span>
+                <button
+                  type="button"
+                  class="danger small"
+                  [disabled]="deleting()"
+                  (click)="deleteProject(project.id)"
+                >
+                  {{ deleting() ? 'Deleting...' : 'Yes, delete' }}
+                </button>
+                <button
+                  type="button"
+                  class="secondary small"
+                  [disabled]="deleting()"
+                  (click)="confirmingId.set(null)"
+                >
+                  Cancel
+                </button>
+              } @else {
+                <a [routerLink]="['/projects', project.id, 'edit']">Edit</a>
+                <button type="button" class="link-danger" (click)="confirmingId.set(project.id)">
+                  Delete
+                </button>
+              }
             </td>
           </tr>
         }

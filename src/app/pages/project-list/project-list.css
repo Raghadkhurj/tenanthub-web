@@ -27,6 +27,29 @@
 
 .row-actions {
   text-align: right;
+  white-space: nowrap;
+}
+
+.row-actions > * + * {
+  margin-left: 12px;
+}
+
+.confirm-text {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+/* A delete button that looks like a red link */
+.link-danger {
+  padding: 0;
+  background: none;
+  color: #dc2626;
+  font-weight: 500;
+}
+
+.link-danger:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
 }
 
 table {

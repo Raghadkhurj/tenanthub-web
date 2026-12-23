@@ -55,6 +55,19 @@ button.secondary:hover:not(:disabled) {
   background: #f9fafb;
 }
 
+button.danger {
+  background: #dc2626;
+}
+
+button.danger:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+button.small {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
 /* A link that looks like a button */
 a.button {
   display: inline-block;

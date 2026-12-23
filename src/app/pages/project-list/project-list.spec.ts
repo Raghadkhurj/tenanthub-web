@@ -35,4 +35,36 @@ describe('ProjectList', () => {
 
     expect(fixture.nativeElement.textContent).toContain('No projects yet');
   });
+
+  it('deletes a project only after confirming, then reloads the list', async () => {
+    const listUrl = `${environment.apiUrl}/projects`;
+    const project = {
+      id: 1,
+      name: 'Website',
+      description: null,
+      status: 1,
+      createdDate: '2026-12-14T09:00:00',
+    };
+
+    await fixture.whenStable();
+    httpMock
+      .expectOne((req) => req.url === listUrl)
+      .flush({ items: [project], page: 1, pageSize: 10, totalCount: 1 });
+    await fixture.whenStable();
+
+    // First click only asks for confirmation
+    fixture.nativeElement.querySelector('.link-danger').click();
+    await fixture.whenStable();
+    httpMock.expectNone((req) => req.method === 'DELETE');
+
+    // Confirm: the project is deleted and the list is loaded again
+    fixture.nativeElement.querySelector('button.danger').click();
+    httpMock.expectOne((req) => req.method === 'DELETE' && req.url === `${listUrl}/1`).flush(null);
+    httpMock
+      .expectOne((req) => req.method === 'GET' && req.url === listUrl)
+      .flush({ items: [], page: 1, pageSize: 10, totalCount: 0 });
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).toContain('No projects yet');
+  });
 });
