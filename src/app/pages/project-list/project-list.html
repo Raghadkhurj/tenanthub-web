@@ -4,20 +4,47 @@
     <a routerLink="/home">Back to home</a>
   </div>
 
+  <div class="toolbar">
+    <input
+      type="search"
+      placeholder="Search by name..."
+      aria-label="Search projects by name"
+      [formControl]="searchControl"
+    />
+    <select aria-label="Filter by status" [formControl]="statusControl">
+      <option [ngValue]="null">All statuses</option>
+      @for (status of statusOptions; track status) {
+        <option [ngValue]="status">{{ statusNames[status] }}</option>
+      }
+    </select>
+  </div>
+
   @if (loading()) {
     <p>Loading...</p>
   } @else if (errorMessage()) {
     <p class="error">{{ errorMessage() }}</p>
     <button type="button" (click)="loadProjects()">Try again</button>
   } @else if (projects().length === 0) {
-    <p class="empty">No projects yet</p>
+    @if (hasFilters()) {
+      <p class="empty">No projects match your search.</p>
+    } @else {
+      <p class="empty">No projects yet</p>
+    }
   } @else {
     <table>
       <thead>
         <tr>
-          <th>Name</th>
+          <th>
+            <button type="button" class="sort" (click)="sort('name')">
+              Name {{ sortArrow('name') }}
+            </button>
+          </th>
           <th>Status</th>
-          <th>Created</th>
+          <th>
+            <button type="button" class="sort" (click)="sort('createdDate')">
+              Created {{ sortArrow('createdDate') }}
+            </button>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -34,6 +61,25 @@
         }
       </tbody>
     </table>
-    <p class="count">{{ totalCount() }} project(s)</p>
+
+    <div class="pagination">
+      <button
+        type="button"
+        class="secondary"
+        [disabled]="page() === 1"
+        (click)="goToPage(page() - 1)"
+      >
+        Previous
+      </button>
+      <span>Page {{ page() }} of {{ totalPages() }} · {{ totalCount() }} project(s)</span>
+      <button
+        type="button"
+        class="secondary"
+        [disabled]="page() >= totalPages()"
+        (click)="goToPage(page() + 1)"
+      >
+        Next
+      </button>
+    </div>
   }
 </div>

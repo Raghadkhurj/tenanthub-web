@@ -29,7 +29,7 @@ describe('ProjectList', () => {
     await fixture.whenStable();
 
     httpMock
-      .expectOne(`${environment.apiUrl}/projects`)
+      .expectOne((req) => req.url === `${environment.apiUrl}/projects`)
       .flush({ items: [], page: 1, pageSize: 10, totalCount: 0 });
     await fixture.whenStable();
 
